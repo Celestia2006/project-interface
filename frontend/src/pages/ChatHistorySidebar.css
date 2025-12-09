@@ -1,0 +1,48 @@
+/* REPLACE the .chat-sidebar and .chat-header rules with these: */
+.chat-sidebar {
+  position: static;  /* Changed from fixed */
+  max-width: 480px;
+  margin: 0 auto 24px;
+  background: #FFFFFF;
+  border-radius: 20px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  overflow: hidden;
+  /* Remove: transform, left, top, width, height, z-index */
+}
+
+.chat-header {
+  padding: 20px 24px;  /* Slightly larger padding */
+  background: linear-gradient(135deg, #228B22 0%, #1B5E20 100%);
+  color: white;
+  border-bottom: none;  /* Remove border since we have gradient */
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.chat-header h3 {
+  font-size: 1.15rem;
+  margin: 0;
+  font-weight: 600;
+}
+
+/* Remove .chat-toggle entirely (no close button needed) */
+/* Remove all .chat-overlay rules */
+/* Update .chat-list */
+.chat-list {
+  max-height: 320px;
+  overflow-y: auto;
+  padding: 12px 0;
+}
+
+/* Responsive */
+@media (max-width: 480px) {
+  .chat-sidebar {
+    margin: 0 20px 24px;
+    border-radius: 16px;
+  }
+  
+  .chat-header {
+    padding: 16px 20px;
+  }
+}

@@ -33,6 +33,22 @@ function ResultPage({ result }) {
     }
   };
 
+  const getSeverityLabel = (severity) => {
+    switch (severity) {
+      case "high":
+        return "High severity – act soon";
+      case "medium":
+        return "Medium severity – monitor and treat";
+      case "low":
+        return "Low severity – watch and maintain care";
+      case "none":
+        return "No disease detected – plant looks healthy";
+      default:
+        return "Severity unknown";
+    }
+  };
+
+
   const getConfidenceLevel = (confidence) => {
     if (confidence >= 0.9) return 'Very High';
     if (confidence >= 0.75) return 'High';
@@ -43,18 +59,15 @@ function ResultPage({ result }) {
   return (
     <div className="result-page">
       <LanguageSelector />
-      
+
       <div className="result-container">
         {/* Header */}
         <div className="result-header">
-          <button 
-            className="back-button"
-            onClick={() => navigate('/home')}
-          >
+          <button className="back-button" onClick={() => navigate("/home")}>
             ← Home
           </button>
           <h1>Scan Results</h1>
-          <button 
+          <button
             className="info-btn result-info-btn"
             onClick={() => setShowInfo(true)}
             aria-label="Information"
@@ -66,23 +79,27 @@ function ResultPage({ result }) {
         {/* Result Card */}
         <div className="result-card">
           {/* Disease Status */}
-          <div className={`status-banner ${result?.isHealthy ? 'healthy' : 'unhealthy'}`}>
+          <div
+            className={`status-banner ${
+              result?.isHealthy ? "healthy" : "unhealthy"
+            }`}
+          >
             <span className="status-icon">
-              {result?.isHealthy ? '✅' : '⚠️'}
+              {result?.isHealthy ? "✅" : "⚠️"}
             </span>
             <span className="status-text">
-              {result?.isHealthy ? 'Plant is Healthy!' : 'Disease Detected'}
+              {result?.isHealthy ? "Plant is Healthy!" : "Disease Detected"}
             </span>
           </div>
 
           {/* Disease Info */}
           <div className="disease-info">
-            <h2>{result?.disease?.name || 'Unknown'}</h2>
+            <h2>{result?.disease?.name || "Unknown"}</h2>
             {result?.disease?.scientificName && (
               <p className="scientific-name">{result.disease.scientificName}</p>
             )}
             <p className="disease-description">
-              {result?.disease?.description || 'No description available'}
+              {result?.disease?.description || "No description available"}
             </p>
           </div>
 
@@ -95,9 +112,11 @@ function ResultPage({ result }) {
               </span>
             </div>
             <div className="confidence-bar">
-              <div 
+              <div
                 className="confidence-fill"
-                style={{ width: `${(result?.disease?.confidence || 0) * 100}%` }}
+                style={{
+                  width: `${(result?.disease?.confidence || 0) * 100}%`,
+                }}
               ></div>
             </div>
             <p className="confidence-percent">
@@ -106,17 +125,18 @@ function ResultPage({ result }) {
           </div>
 
           {/* Severity */}
-          {!result?.isHealthy && result?.severity && (
+          {!result?.isHealthy && result?.disease?.severity && (
             <div className="severity-section">
               <span className="severity-label">Severity:</span>
-              <span 
+              <span
                 className="severity-badge"
-                style={{ 
-                  background: getSeverityColor(result.severity),
-                  color: 'white'
+                style={{
+                  background: getSeverityColor(result.disease.severity),
+                  color: "white",
                 }}
               >
-                {getSeverityIcon(result.severity)} {result.severity.toUpperCase()}
+                {getSeverityIcon(result.disease.severity)}{" "}
+                {result.disease.severity.toUpperCase()}
               </span>
             </div>
           )}
@@ -139,16 +159,16 @@ function ResultPage({ result }) {
 
         {/* Action Buttons */}
         <div className="result-actions">
-          <button 
+          <button
             className="btn btn-primary btn-block btn-lg"
-            onClick={() => navigate('/scan')}
+            onClick={() => navigate("/scan")}
           >
             <span>📸</span>
             <span>Scan Another Plant</span>
           </button>
-          <button 
+          <button
             className="btn btn-secondary btn-block"
-            onClick={() => navigate('/home')}
+            onClick={() => navigate("/home")}
           >
             Go to Home
           </button>
@@ -157,8 +177,9 @@ function ResultPage({ result }) {
         {/* Disclaimer */}
         <div className="result-disclaimer">
           <p>
-            ℹ️ This is an AI-based prediction and may not be 100% accurate. 
-            For serious plant health issues, please consult local agriculture experts.
+            ℹ️ This is an AI-based prediction and may not be 100% accurate. For
+            serious plant health issues, please consult local agriculture
+            experts.
           </p>
         </div>
       </div>

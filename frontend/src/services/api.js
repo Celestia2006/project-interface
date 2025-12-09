@@ -32,12 +32,16 @@ export const authService = {
       return response.data;
     } catch (error) {
       // Demo mode fallback - only when backend is not available
-      if (process.env.NODE_ENV === 'development' || !process.env.REACT_APP_API_URL) {
+      //if (process.env.NODE_ENV === 'development' || !process.env.REACT_APP_API_URL) {
+      if (
+        error.code === "ERR_NETWORK" ||
+        error.message.includes("ECONNREFUSED")
+      ) {
         // Demo OTP for testing purposes only
-        const DEMO_OTP = '123456';
+        const DEMO_OTP = "123456";
         if (otp === DEMO_OTP) {
           const user = { id: Date.now(), name, phone };
-          return { success: true, user, message: 'Registration successful' };
+          return { success: true, user, message: "Registration successful" };
         }
       }
       throw new Error('Invalid OTP');
@@ -50,12 +54,15 @@ export const authService = {
       return response.data;
     } catch (error) {
       // Demo mode fallback - only when backend is not available
-      if (process.env.NODE_ENV === 'development' || !process.env.REACT_APP_API_URL) {
+      if (
+        error.code === "ERR_NETWORK" ||
+        error.message.includes("ECONNREFUSED")
+      ) {
         // Demo OTP for testing purposes only
-        const DEMO_OTP = '123456';
+        const DEMO_OTP = "123456";
         if (otp === DEMO_OTP) {
-          const user = { id: Date.now(), name: 'Farmer', phone };
-          return { success: true, user, message: 'Login successful' };
+          const user = { id: Date.now(), name: "Farmer", phone };
+          return { success: true, user, message: "Login successful" };
         }
       }
       throw new Error('Invalid OTP');
@@ -69,6 +76,10 @@ export const scanService = {
     try {
       const formData = new FormData();
       formData.append('image', imageFile);
+      formData.append(
+        "phone",
+        localStorage.getItem("userPhone") || "demo_user"
+      );
 
       const response = await api.post('/scan/analyze', formData, {
         headers: {

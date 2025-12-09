@@ -1,5 +1,11 @@
 const fs = require('fs');
 const path = require('path');
+const axios = require("axios");
+const FormData = require("form-data");
+const Scan = require('../models/Scan');  // ← ADD THIS LINE
+const User = require("../models/User");
+
+
 
 // Mock disease data for demo
 const mockDiseases = [
@@ -90,53 +96,92 @@ const mockDiseases = [
 exports.analyzeImage = async (req, res) => {
   try {
     if (!req.file) {
-      return res.status(400).json({ error: 'No image provided' });
+      return res.status(400).json({ error: "No image provided" });
     }
 
     const imagePath = req.file.path;
     const imageUrl = `/uploads/${req.file.filename}`;
+    const phone = req.body.phone || '8978154767'; // ✅ Already there!
 
-    console.log(`Analyzing image: ${imagePath}`);
+    console.log(`🌿 Analyzing image: ${imagePath} with ML service...`);
 
-    // In production, this would call the ML service
-    // For demo, return mock result after a delay
+    const axios = require("axios");
+    const FormData = require("form-data");
+    const fs = require("fs");
+
+    const formData = new FormData();
+    formData.append("image", fs.createReadStream(imagePath));
     
-    // Simulate ML processing time
-    await new Promise(resolve => setTimeout(resolve, 1500));
-
-    // Return random mock result
-    const randomIndex = Math.floor(Math.random() * mockDiseases.length);
-    const result = mockDiseases[randomIndex];
-
-    // Add some variation to confidence
-    const confidenceVariation = (Math.random() - 0.5) * 0.1;
-    result.disease.confidence = Math.min(
-      0.99,
-      Math.max(0.5, result.disease.confidence + confidenceVariation)
+    const mlResponse = await axios.post(
+      "http://localhost:5001/predict",
+      formData,
+      {
+        headers: formData.getHeaders(),
+        timeout: 30000,
+      }
     );
+
+    console.log(
+      `✅ ML Prediction: ${mlResponse.data.disease.name} (${mlResponse.data.disease.confidence})`
+    );
+
+    // 🔥 SAVE TO MONGODB - ONLY REGISTERED USERS
+    const user = await User.findOne({ phone });
+    if (user) {
+      await Scan.create({
+        userId: user._id, // ✅ Link to User
+        phone, // ✅ Track phone
+        imageUrl, // ✅ Image URL
+        result: mlResponse.data, // ✅ ML prediction
+      });
+      console.log(`💾 Scan saved for user: ${phone}`);
+    } else {
+      console.log(`⏳ Guest scan - not saved: ${phone}`);
+    }
+
+    // Clean up temp file
+    fs.unlinkSync(imagePath);
 
     res.json({
       success: true,
       imageUrl,
-      ...result,
+      ...mlResponse.data,
     });
   } catch (error) {
-    console.error('Analyze Image Error:', error);
-    res.status(500).json({ error: 'Failed to analyze image' });
+    console.error("❌ ML Service Error:", error.message);
+    res.status(500).json({
+      error: "Image analysis failed",
+      debug: error.message.includes("ECONNREFUSED")
+        ? "Start ML service on port 5001"
+        : "ML service error",
+    });
   }
 };
+
+
+
 
 // Get scan history
 exports.getHistory = async (req, res) => {
   try {
-    // In demo mode, return empty history
+    const { phone } = req.query;
+    const query = phone ? { phone } : {};
+
+    const scans = await Scan.find(query)
+      .populate("userId", "name phone") // Optional user info
+      .sort({ createdAt: -1 })
+      .limit(20);
+
     res.json({
       success: true,
-      scans: [],
-      message: 'Scan history feature coming soon',
+      scans,
+      count: scans.length,
+      phone: phone || "all",
     });
   } catch (error) {
-    console.error('Get History Error:', error);
-    res.status(500).json({ error: 'Failed to get scan history' });
+    console.error("History error:", error);
+    res.status(500).json({ error: "Failed to get scan history" });
   }
 };
+
+

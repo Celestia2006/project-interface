@@ -64,6 +64,7 @@ function SignUpPage({ onLogin }) {
 
     try {
       const result = await authService.signup(formData.name, formData.phone, otp);
+      localStorage.setItem("userPhone", formData.phone);
       onLogin(result.user);
       navigate('/home');
     } catch (err) {

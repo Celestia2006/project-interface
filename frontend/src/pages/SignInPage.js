@@ -48,6 +48,7 @@ function SignInPage({ onLogin }) {
 
     try {
       const result = await authService.signin(phone, otp);
+      localStorage.setItem("userPhone", phone);
       onLogin(result.user);
       navigate('/home');
     } catch (err) {

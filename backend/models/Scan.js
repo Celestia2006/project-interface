@@ -1,11 +1,7 @@
 const mongoose = require('mongoose');
 
 const scanSchema = new mongoose.Schema({
-  userId: {
-    type: mongoose.Schema.Types.ObjectId,
-    ref: 'User',
-    required: false, // Optional for demo mode
-  },
+  phone: { type: String, required: true, index: true },
   imageUrl: {
     type: String,
     required: true,
@@ -20,8 +16,8 @@ const scanSchema = new mongoose.Schema({
     recommendations: [String],
     severity: {
       type: String,
-      enum: ['none', 'low', 'medium', 'high'],
-      default: 'none',
+      enum: ["none", "low", "medium", "high"],
+      default: "none",
     },
     isHealthy: {
       type: Boolean,

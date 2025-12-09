@@ -48,56 +48,38 @@ exports.sendOtp = async (req, res) => {
 };
 
 // Sign Up
+// Simple signup - NO OTP required
 exports.signup = async (req, res) => {
   try {
-    const { name, phone, otp } = req.body;
+    const { name, phone } = req.body;
 
-    if (!name || !phone || !otp) {
-      return res.status(400).json({ error: 'Name, phone, and OTP are required' });
+    if (!name || !phone) {
+      return res.status(400).json({ error: 'Name and phone required' });
     }
 
-    // Verify OTP
-    const storedData = otpStore.get(phone);
+    // 🔥 SAVE TO MONGODB (no OTP)
+    const User = require('../models/User');
+    let user = await User.findOne({ phone });
     
-    if (!storedData) {
-      return res.status(400).json({ error: 'OTP not found. Please request a new one.' });
+    if (!user) {
+      user = new User({ name, phone });
+      await user.save();
+      console.log(`👤 NEW USER REGISTERED: ${phone} (${name})`);
     }
-
-    if (Date.now() > storedData.expiresAt) {
-      otpStore.delete(phone);
-      return res.status(400).json({ error: 'OTP has expired. Please request a new one.' });
-    }
-
-    if (storedData.otp !== otp) {
-      return res.status(400).json({ error: 'Invalid OTP' });
-    }
-
-    // Clear OTP after successful verification
-    otpStore.delete(phone);
-
-    // Create user (in demo mode, store in memory)
-    const user = {
-      id: Date.now().toString(),
-      name,
-      phone,
-      createdAt: new Date().toISOString(),
-    };
-    userStore.set(phone, user);
 
     res.json({
       success: true,
       message: 'Registration successful',
-      user: {
-        id: user.id,
-        name: user.name,
-        phone: user.phone,
-      },
+      user: { id: user._id, name: user.name, phone: user.phone }
     });
+
   } catch (error) {
     console.error('Signup Error:', error);
-    res.status(500).json({ error: 'Registration failed' });
+    res.status(400).json({ error: 'Signup failed' });
   }
 };
+
+
 
 // Sign In
 exports.signin = async (req, res) => {

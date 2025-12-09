@@ -1,20 +1,43 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { LanguageSelector, InfoModal } from '../components/Common';
 import './HomePage.css';
+import ChatHistorySidebar from '../components/Common/ChatHistorySidebar'; 
+import './ChatHistorySidebar.css';  // Add this after other imports
+
+
 
 function HomePage({ user, onLogout }) {
   const navigate = useNavigate();
   const [showInfo, setShowInfo] = useState(false);
+  const [showSidebar, setShowSidebar] = useState(false); 
+  const [chatHistory, setChatHistory] = useState([]); 
 
   const handleScanPlant = () => {
-    navigate('/scan');
+    navigate("/scan");
   };
+
+  useEffect(() => {
+    const saved = localStorage.getItem("plantScanHistory");
+    if (saved) {
+      setChatHistory(JSON.parse(saved));
+    }
+  }, []);
 
   return (
     <div className="home-page">
+      {showSidebar && (
+        <div
+          className={`chat-overlay ${showSidebar ? "open" : ""}`}
+          onClick={() => setShowSidebar(false)}
+        />
+      )}
+      <ChatHistorySidebar
+        chatHistory={chatHistory}
+        onToggle={() => setShowSidebar(false)}
+      />
       <LanguageSelector />
-      
+
       {/* Header */}
       <div className="home-header">
         <div className="header-top">
@@ -22,18 +45,18 @@ function HomePage({ user, onLogout }) {
             <span className="greeting-icon">👋</span>
             <div>
               <p className="greeting-text">Welcome back,</p>
-              <h2 className="user-name">{user?.name || 'Farmer'}</h2>
+              <h2 className="user-name">{user?.name || "Farmer"}</h2>
             </div>
           </div>
           <div className="header-actions">
-            <button 
+            <button
               className="info-btn"
               onClick={() => setShowInfo(true)}
               aria-label="Information"
             >
               i
             </button>
-            <button 
+            <button
               className="logout-btn"
               onClick={onLogout}
               aria-label="Logout"
@@ -53,15 +76,15 @@ function HomePage({ user, onLogout }) {
             <span className="hero-sparkle">✨</span>
           </div>
           <h1>Protect Your Crops</h1>
-          <p>Scan your plants to detect diseases early and get expert recommendations</p>
+          <p>
+            Scan your plants to detect diseases early and get expert
+            recommendations
+          </p>
         </div>
 
         {/* Scan Button */}
         <div className="scan-section">
-          <button 
-            className="scan-plant-btn"
-            onClick={handleScanPlant}
-          >
+          <button className="scan-plant-btn" onClick={handleScanPlant}>
             <span className="scan-icon">📸</span>
             <span className="scan-text">Scan Plant</span>
             <span className="scan-arrow">→</span>
