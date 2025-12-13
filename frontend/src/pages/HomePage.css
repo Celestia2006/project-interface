@@ -278,37 +278,268 @@
   }
 }
 
-/* Chat History Button */
-.history-btn {
+/* Minimal, low-contrast Chat History Sidebar styles
+   Designed to blend with surrounding page styles and avoid forcing layouts.
+   Keeps the compact ChatGPT-like rows but uses subtle backgrounds/borders. */
+
+.chat-history-sidebar {
+  width: 260px;               /* modest fixed width */
+  max-width: 30vw;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  background: transparent;    /* inherit page background */
+  color: inherit;            /* inherit text color from page */
+  border-radius: 8px;
+  justify-content: flex-start;
+}
+
+/* Header area inside the component */
+.chs-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.chs-header h3 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 600;
+}
+
+/* Lightweight search input — matches surrounding forms better */
+.chs-search {
+  width: 100%;
+  padding: 6px 8px;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.04);
+  border-radius: 6px;
+  font-size: 13px;
+  color: inherit;
+  margin-top: 20px;
+}
+
+/* List area — uses internal scrolling but does not force heights */
+.chs-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+/* Neutral empty state */
+.chs-empty {
+  color: rgba(255,255,255,0.45);
+  padding: 8px;
+  font-size: 13px;
+}
+
+/* Compact item layout */
+.chs-item {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 8px;
+  border-radius: 6px;
+  cursor: pointer;
+  background: rgba(0,0,0,0);  /* transparent unless hovered */
+  transition: background 120ms ease, transform 80ms ease;
+  outline: none;
+}
+.chs-item:hover,
+.chs-item:focus {
+  background: rgba(255,255,255,0.02); /* subtle hover to match page */
+  transform: translateY(-1px);
+}
+
+/* Thumbnail */
+.chs-thumb {
+  width: 48px;
+  height: 48px;
+  border-radius: 6px;
+  overflow: hidden;
+  flex: 0 0 48px;
+  background: rgba(255,255,255,0.02);
+}
+.chs-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Meta: title, badge, subtitle */
+.chs-meta {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.chs-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.chs-disease {
+  font-weight: 600;
+  color: inherit;
+  font-size: 14px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin: 5px 5px 5px 5px;
+}
+.chs-badge {
+  font-size: 11px;
+  color: #052D3A;
+  background: #8ad0ff;
+  padding: 2px 6px;
+  border-radius: 999px;
+  font-weight: 700;
+}
+
+/* subtitle line (phone + time) */
+.chs-sub {
+  font-size: 12px;
+  color: rgba(255,255,255,0.55);
+  margin-top: 4px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.chs-phone { max-width: 110px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Row actions - small unobtrusive buttons */
+.chs-row-actions {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin-left: 6px;
+}
+.chs-btn {
+  background: transparent;
+  border: 1px solid rgba(255,255,255,0.06);
+  color: inherit;
+  padding: 6px 8px;
+  font-size: 14px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-family: inherit;
+  font-weight: 600;
+}
+.chs-btn:disabled { opacity: 0.6; cursor: default; }
+.chs-btn.chs-delete {
+  border-color: rgba(255,80,80,0.12);
+  color: rgba(255,80,80,0.95);
+  background: rgba(255,80,80,0.03);
+}
+
+/* footer small note */
+.chs-footer {
+  padding-top: 6px;
+  font-size: 12px;
+  color: rgba(255,255,255,0.45);
+}
+
+/* Responsive: on small screens let the sidebar flow with page */
+@media (max-width: 900px) {
+  .chat-history-sidebar {
+    width: 100%;
+    max-width: none;
+  }
+}
+
+.home-container-row {
+  display: flex;
+  gap: 16px;
+  max-width: 960px;
+  margin: 0 auto 24px;
+  padding: 0 20px;
+}
+
+/* Left sidebar column */
+.home-sidebar {
+  flex: 0 0 320px;   /* fixed-ish width */
+}
+
+/* Main content column */
+.home-main {
+  flex: 1;
+}
+
+/* Mobile: stack vertically */
+@media (max-width: 768px) {
+  .home-container-row {
+    flex-direction: column;
+  }
+
+  .home-sidebar {
+    flex: 1 1 auto;
+  }
+}
+
+/* Whole page under the header */
+.home-layout {
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-start;   /* sidebar sticks to the left edge */
+  gap: 40px;
+  padding: 40px 60px 80px;       /* controls distance from window edge */
+}
+/* Left sidebar column */
+.home-sidebar {
+  flex: 0 0 340px;
+}
+
+/* Main content column */
+.home-main {
+  flex: 1 1 auto;
+  max-width: 720px;
+  /* critical: remove flexbox centering */
+  display: block;    /* center hero/scan/tips block */
+}
+
+/* Make the history card fill its column */
+.chat-sidebar {
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+}
+
+/* Mobile: stack */
+@media (max-width: 768px) {
+  .home-layout {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 24px 16px 48px;
+  }
+
+  .home-sidebar,
+  .home-main {
+    flex: 1 1 auto;
+  }
+}
+
+.logout-btn {
   width: 48px;
   height: 48px;
   border-radius: 50%;
   border: 2px solid rgba(255, 255, 255, 0.3);
   background: rgba(255, 255, 255, 0.1);
-  color: white;
-  font-size: 1.2rem;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
   transition: all 0.3s ease;
+  background-color: white;
 }
 
-.history-btn:hover {
-  background: rgba(255, 255, 255, 0.2);
+.logout-icon {
+  width: 22px;   /* adjust as needed */
+  height: 22px;
+  object-fit: contain;
 }
 
-/* Sidebar overlay push effect */
-.home-container {
-  transition: margin-left 0.3s ease;
-}
-
-.chat-sidebar.open ~ .home-container {
-  margin-left: 320px;
-}
-
-@media (max-width: 480px) {
-  .chat-sidebar.open ~ .home-container {
-    margin-left: 280px;
-  }
-}

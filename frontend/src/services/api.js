@@ -13,14 +13,20 @@ const api = axios.create({
 export const authService = {
   sendOtp: async (phone) => {
     try {
-      const response = await api.post('/auth/send-otp', { phone });
+      const response = await api.post("/auth/send-otp", { phone });
       return response.data;
     } catch (error) {
       // For demo purposes, simulate OTP sending
       // Note: In production, this fallback should be removed
-      if (process.env.NODE_ENV === 'development' || !process.env.REACT_APP_API_URL) {
-        console.log('Demo Mode: OTP would be sent to', phone);
-        return { success: true, message: 'OTP sent successfully. In demo mode, use 123456.' };
+      if (
+        process.env.NODE_ENV === "development" ||
+        !process.env.REACT_APP_API_URL
+      ) {
+        console.log("Demo Mode: OTP would be sent to", phone);
+        return {
+          success: true,
+          message: "OTP sent successfully. In demo mode, use 123456.",
+        };
       }
       throw error;
     }
@@ -28,29 +34,20 @@ export const authService = {
 
   signup: async (name, phone, otp) => {
     try {
-      const response = await api.post('/auth/signup', { name, phone, otp });
+      const response = await api.post("/auth/signup", { name, phone, otp });
       return response.data;
     } catch (error) {
-      // Demo mode fallback - only when backend is not available
-      //if (process.env.NODE_ENV === 'development' || !process.env.REACT_APP_API_URL) {
-      if (
-        error.code === "ERR_NETWORK" ||
-        error.message.includes("ECONNREFUSED")
-      ) {
-        // Demo OTP for testing purposes only
-        const DEMO_OTP = "123456";
-        if (otp === DEMO_OTP) {
-          const user = { id: Date.now(), name, phone };
-          return { success: true, user, message: "Registration successful" };
-        }
-      }
-      throw new Error('Invalid OTP');
+      const message =
+        error.response?.data?.message ||
+        error.response?.data?.error ||
+        "Signup failed";
+      throw new Error(message);
     }
   },
 
   signin: async (phone, otp) => {
     try {
-      const response = await api.post('/auth/signin', { phone, otp });
+      const response = await api.post("/auth/signin", { phone, otp });
       return response.data;
     } catch (error) {
       // Demo mode fallback - only when backend is not available
@@ -65,10 +62,64 @@ export const authService = {
           return { success: true, user, message: "Login successful" };
         }
       }
-      throw new Error('Invalid OTP');
+      throw new Error("Invalid OTP");
     }
   },
 };
+
+export async function getScanHistory(phone = null) {
+  try {
+    // Prefer an existing scanService if the project exposes it
+    if (
+      typeof scanService !== "undefined" &&
+      scanService &&
+      typeof scanService.getScanHistory === "function"
+    ) {
+      return await scanService.getScanHistory(phone);
+    }
+  } catch (e) {
+    // ignore and fallback to fetch
+    // (keeps behavior robust if scanService isn't present or errors)
+    console.warn(
+      "scanService.getScanHistory unavailable, falling back to fetch:",
+      e
+    );
+  }
+
+  const url = phone
+    ? `/api/scan/history?phone=${encodeURIComponent(phone)}`
+    : `/api/scan/history`;
+  const res = await fetch(url, { method: "GET", credentials: "same-origin" });
+  if (!res.ok) throw new Error(`Failed to fetch scan history: ${res.status}`);
+  return await res.json();
+}
+
+// deleteScan(scanId)
+// - Uses scanService.deleteScan if available, otherwise falls back to DELETE /api/scan/:id
+export async function deleteScan(scanId) {
+  try {
+    if (
+      typeof scanService !== "undefined" &&
+      scanService &&
+      typeof scanService.deleteScan === "function"
+    ) {
+      return await scanService.deleteScan(scanId);
+    }
+  } catch (e) {
+    console.warn(
+      "scanService.deleteScan unavailable, falling back to fetch:",
+      e
+    );
+  }
+
+  const res = await fetch(`/api/scan/${encodeURIComponent(scanId)}`, {
+    method: "DELETE",
+    credentials: "same-origin",
+    headers: { "Content-Type": "application/json" },
+  });
+  if (!res.ok) throw new Error(`Failed to delete scan: ${res.status}`);
+  return await res.json();
+}
 
 // Scan Service
 export const scanService = {

@@ -8,6 +8,7 @@ const scanController = require('../controllers/scanController');
 const storage = multer.diskStorage({
   destination: function (req, file, cb) {
     cb(null, path.join(__dirname, '../uploads'));
+    
   },
   filename: function (req, file, cb) {
     const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
@@ -37,5 +38,7 @@ router.post('/analyze', upload.single('image'), scanController.analyzeImage);
 
 // Get scan history (for future use)
 router.get('/history', scanController.getHistory);
+router.delete("/:id", scanController.deleteScan);
+
 
 module.exports = router;

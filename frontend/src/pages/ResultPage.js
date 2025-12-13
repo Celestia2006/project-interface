@@ -1,35 +1,38 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from "react-router-dom";
 import { LanguageSelector, InfoModal } from '../components/Common';
 import './ResultPage.css';
 
-function ResultPage({ result }) {
+function ResultPage({ result: propResult }) {
   const navigate = useNavigate();
+  const location = useLocation();
   const [showInfo, setShowInfo] = useState(false);
+
+  const result = location.state?.result || propResult;
 
   const getSeverityColor = (severity) => {
     switch (severity) {
-      case 'high':
-        return '#E53935';
-      case 'medium':
-        return '#FB8C00';
-      case 'low':
-        return '#43A047';
+      case "high":
+        return "#E53935";
+      case "medium":
+        return "#FB8C00";
+      case "low":
+        return "#43A047";
       default:
-        return '#228B22';
+        return "#228B22";
     }
   };
 
   const getSeverityIcon = (severity) => {
     switch (severity) {
-      case 'high':
-        return '🔴';
-      case 'medium':
-        return '🟠';
-      case 'low':
-        return '🟡';
+      case "high":
+        return "🔴";
+      case "medium":
+        return "🟠";
+      case "low":
+        return "🟡";
       default:
-        return '🟢';
+        return "🟢";
     }
   };
 
@@ -48,13 +51,29 @@ function ResultPage({ result }) {
     }
   };
 
-
   const getConfidenceLevel = (confidence) => {
-    if (confidence >= 0.9) return 'Very High';
-    if (confidence >= 0.75) return 'High';
-    if (confidence >= 0.5) return 'Medium';
-    return 'Low';
+    if (confidence >= 0.9) return "Very High";
+    if (confidence >= 0.75) return "High";
+    if (confidence >= 0.5) return "Medium";
+    return "Low";
   };
+
+   if (!result) {
+     return (
+       <div className="result-page">
+         <LanguageSelector />
+         <div className="result-container">
+           <div className="result-header">
+             <button className="back-button" onClick={() => navigate("/home")}>
+               ← Home
+             </button>
+             <h1>Scan Results</h1>
+           </div>
+           <p>No result to display. Please run a scan from the home page.</p>
+         </div>
+       </div>
+     );
+   }
 
   return (
     <div className="result-page">

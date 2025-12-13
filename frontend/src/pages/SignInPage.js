@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { OTPInput } from '../components/Auth';
 import { LanguageSelector } from '../components/Common';
 import { authService } from '../services/api';
+
 import './AuthPages.css';
 
 function SignInPage({ onLogin }) {
@@ -37,26 +38,78 @@ function SignInPage({ onLogin }) {
     }
   };
 
-  const handleVerifyOTP = async () => {
-    if (otp.length !== 6) {
-      setError('Please enter a valid 6-digit OTP');
-      return;
-    }
+ /*const handleVerifyOTP = async () => {
+   if (otp.length !== 6) {
+     setError("Please enter a valid 6-digit OTP");
+     return;
+   }
 
-    setLoading(true);
-    setError('');
+   setLoading(true);
+   setError("");
 
-    try {
-      const result = await authService.signin(phone, otp);
-      localStorage.setItem("userPhone", phone);
-      onLogin(result.user);
-      navigate('/home');
-    } catch (err) {
-      setError(err.message || 'Verification failed. Please try again.');
-    } finally {
-      setLoading(false);
-    }
-  };
+   try {
+     const { success, user, message } = await authService.signin(phone, otp);
+
+     if (!success || !user) {
+       throw new Error(message || "Login failed");
+     }
+
+     // Persist for scan service and greeting
+     localStorage.setItem("userPhone", user.phone);
+     localStorage.setItem("userName", user.name || "");
+
+     console.log("SIGNIN RESULT:", { success, user, message });
+
+     // Lift user to App.js
+     onLogin(user);
+
+     navigate("/home");
+   } catch (err) {
+     setError(err.message || "Verification failed. Please try again.");
+   } finally {
+     setLoading(false);
+   }
+ };*/
+
+ const handleVerifyOTP = async () => {
+   if (otp.length !== 6) {
+     setError("Please enter a valid 6-digit OTP");
+     return;
+   }
+   setLoading(true);
+   setError("");
+
+   try {
+     // 1) Verify with Twilio
+     const fullPhone = `+91${phone}`;
+     const res = await fetch("http://localhost:5000/api/otp/verify", {
+       method: "POST",
+       headers: { "Content-Type": "application/json" },
+       body: JSON.stringify({ phone: fullPhone, code: otp }),
+     });
+     const verify = await res.json();
+     if (!verify.success) {
+       throw new Error(verify.message || "Invalid OTP");
+     }
+
+     // 2) Get user from your auth API (no otp now)
+     const { success, user, message } = await authService.signin(phone);
+     if (!success || !user) {
+       throw new Error(message || "Login failed");
+     }
+
+     localStorage.setItem("userPhone", user.phone);
+     localStorage.setItem("userName", user.name || "");
+     onLogin(user);
+     navigate("/home");
+   } catch (err) {
+     setError(err.message || "Verification failed. Please try again.");
+   } finally {
+     setLoading(false);
+   }
+ };
+
+
 
   const handleResendOTP = async () => {
     setLoading(true);

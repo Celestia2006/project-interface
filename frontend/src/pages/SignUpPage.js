@@ -55,24 +55,53 @@ function SignUpPage({ onLogin }) {
 
   const handleVerifyOTP = async () => {
     if (otp.length !== 6) {
-      setError('Please enter a valid 6-digit OTP');
+      setError("Please enter a valid 6-digit OTP");
       return;
     }
-
     setLoading(true);
-    setError('');
+    setError("");
 
     try {
-      const result = await authService.signup(formData.name, formData.phone, otp);
+      // 1) Verify OTP with Twilio as you already do...
+      const fullPhone = `+91${formData.phone}`;
+      const res = await fetch("http://localhost:5000/api/otp/verify", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ phone: fullPhone, code: otp }),
+      });
+      const verify = await res.json();
+      if (!verify.success) {
+        throw new Error(verify.message || "Invalid OTP");
+      }
+
+      // 2) Try to sign up
+      const result = await authService.signup(
+        formData.name,
+        formData.phone,
+        otp
+      );
+
+      // normal new-user path
       localStorage.setItem("userPhone", formData.phone);
       onLogin(result.user);
-      navigate('/home');
+      navigate("/home");
     } catch (err) {
-      setError(err.message || 'Verification failed. Please try again.');
+      const msg = err.message || "Verification failed. Please try again.";
+
+      // if this is the “already registered” message, show alert then redirect
+      if (msg.toLowerCase().includes("already registered")) {
+        alert(msg); // waits for user to click OK
+        navigate("/signin", { state: { phone: formData.phone } });
+      } else {
+        setError(msg); // other errors stay inline
+      }
     } finally {
       setLoading(false);
     }
   };
+
+
+
 
   const handleResendOTP = async () => {
     setLoading(true);

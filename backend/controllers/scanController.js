@@ -103,6 +103,8 @@ exports.analyzeImage = async (req, res) => {
     const imageUrl = `/uploads/${req.file.filename}`;
     const phone = req.body.phone || '8978154767'; // ✅ Already there!
 
+    console.log("UPLOAD DEBUG req.file:", req.file);
+
     console.log(`🌿 Analyzing image: ${imagePath} with ML service...`);
 
     const axios = require("axios");
@@ -139,9 +141,6 @@ exports.analyzeImage = async (req, res) => {
       console.log(`⏳ Guest scan - not saved: ${phone}`);
     }
 
-    // Clean up temp file
-    fs.unlinkSync(imagePath);
-
     res.json({
       success: true,
       imageUrl,
@@ -168,7 +167,6 @@ exports.getHistory = async (req, res) => {
     const query = phone ? { phone } : {};
 
     const scans = await Scan.find(query)
-      .populate("userId", "name phone") // Optional user info
       .sort({ createdAt: -1 })
       .limit(20);
 
@@ -183,5 +181,32 @@ exports.getHistory = async (req, res) => {
     res.status(500).json({ error: "Failed to get scan history" });
   }
 };
+
+// Delete a scan by id
+exports.deleteScan = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const scan = await Scan.findById(id);
+    if (!scan) {
+      return res.status(404).json({ success: false, message: 'Scan not found' });
+    }
+
+    // Optionally delete the image file too
+    if (scan.imageUrl) {
+      const fs = require('fs');
+      const path = require('path');
+      const filePath = path.join(__dirname, '..', scan.imageUrl); // imageUrl starts with /uploads
+      fs.unlink(filePath, () => {}); // ignore errors if file missing
+    }
+
+    await scan.deleteOne();
+
+    res.json({ success: true, message: 'Scan deleted' });
+  } catch (error) {
+    console.error('Delete scan error:', error);
+    res.status(500).json({ success: false, message: 'Failed to delete scan' });
+  }
+};
+
 
 

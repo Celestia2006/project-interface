@@ -1,14 +1,16 @@
 /* REPLACE the .chat-sidebar and .chat-header rules with these: */
 .chat-sidebar {
-  position: static;  /* Changed from fixed */
-  max-width: 480px;
-  margin: 0 auto 24px;
+  position: static;
+  max-width: 480px;        /* match home-container */
+  width: 100%;
+  margin: 0 auto 24px;     /* center within the content column */
   background: #FFFFFF;
   border-radius: 20px;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
   overflow: hidden;
-  /* Remove: transform, left, top, width, height, z-index */
 }
+
+
 
 .chat-header {
   padding: 20px 24px;  /* Slightly larger padding */
@@ -16,7 +18,7 @@
   color: white;
   border-bottom: none;  /* Remove border since we have gradient */
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-start;
   align-items: center;
 }
 
@@ -24,6 +26,7 @@
   font-size: 1.15rem;
   margin: 0;
   font-weight: 600;
+  color: white;
 }
 
 /* Remove .chat-toggle entirely (no close button needed) */
@@ -37,8 +40,8 @@
 
 /* Responsive */
 @media (max-width: 480px) {
-  .chat-sidebar {
-    margin: 0 20px 24px;
+   .chat-sidebar {
+    margin: 0 0 24px 0;     /* no horizontal centering */
     border-radius: 16px;
   }
   
@@ -46,3 +49,20 @@
     padding: 16px 20px;
   }
 }
+
+.chs-empty {
+  color: #228B22;          /* darker green to match theme */
+  padding: 12px 0;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.chat-history-sidebar .chs-empty {
+  text-align: left;        /* or center if you prefer */
+}
+.chs-scientific {
+  font-style: italic;
+  opacity: 0.8;
+}
+
+
